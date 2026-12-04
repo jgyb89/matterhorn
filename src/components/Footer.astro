@@ -1,0 +1,129 @@
+---
+// src/components/Footer.astro
+import {
+  SITE_NAME,
+  SITE_TAGLINE,
+  SKOOL_URL,
+  CONTACT_INFO,
+} from "../config/site.js";
+import { withBase } from "../lib/url.js";
+
+const currentYear = new Date().getFullYear();
+
+const ACADEMY_LINKS = [
+  { label: "Home", href: withBase("/") },
+  { label: "Membership Tiers ($9–$999)", href: withBase("/#memberships") },
+  { label: "SaaS Business Tools", href: withBase("/#tools") },
+  { label: "About Joey Matterhorn", href: withBase("/about/") },
+  { label: "Contact & Enterprise Support", href: withBase("/contact/") },
+  { label: "Join the Academy", href: SKOOL_URL, external: true },
+];
+
+const SAAS_LINKS = [
+  {
+    label: "LeadBranch (Lead Management)",
+    href: "https://leadbranch.io/",
+    external: true,
+  },
+  {
+    label: "LanderPage (Landing Pages)",
+    href: "https://landerpage.io/",
+    external: true,
+  },
+  { label: "LanderForms (Tier 2+)", href: withBase("/#tools"), external: false },
+  {
+    label: "Validiform (TCPA & Validation)",
+    href: "https://validiform.com/",
+    external: true,
+  },
+];
+---
+
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <!-- Column 1: Brand Info -->
+    <div class="site-footer__col">
+      <img
+        class="site-footer__logo"
+        src={withBase("/images/brand/logo-white.webp")}
+        alt={SITE_NAME}
+        width="1658"
+        height="582"
+        loading="lazy"
+        decoding="async"
+      />
+      <p class="site-footer__desc">
+        {SITE_TAGLINE}. Built to meet entrepreneurs, marketers, and high-volume
+        teams where they are today—from $9/mo Academy courses to SaaS software
+        and enterprise technical support.
+      </p>
+    </div>
+
+    <!-- Column 2: Academy -->
+    <div class="site-footer__col">
+      <h2 class="site-footer__heading">Marketing Academy</h2>
+      <ul class="site-footer__links">
+        {ACADEMY_LINKS.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              target={item.external ? "_blank" : undefined}
+              rel={item.external ? "noopener noreferrer" : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- Column 3: SaaS Package -->
+    <div class="site-footer__col">
+      <h2 class="site-footer__heading">SaaS Ecosystem</h2>
+      <ul class="site-footer__links">
+        {SAAS_LINKS.map((item) => (
+          <li>
+            <a
+              href={item.href}
+              target={item.external ? "_blank" : undefined}
+              rel={item.external ? "noopener noreferrer" : undefined}
+            >
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <!-- Column 4: Contact Details -->
+    <div class="site-footer__col">
+      <h2 class="site-footer__heading">Contact</h2>
+      <address class="site-footer__address">
+        {CONTACT_INFO.email && (
+          <p>
+            <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>
+          </p>
+        )}
+        {CONTACT_INFO.phoneDisplay && CONTACT_INFO.phoneHref && (
+          <p>
+            <a href={CONTACT_INFO.phoneHref}>{CONTACT_INFO.phoneDisplay}</a>
+          </p>
+        )}
+        <p class="placeholder-tag">
+          (Confirm final contact &amp; business address with client)
+        </p>
+      </address>
+    </div>
+  </div>
+
+  <div class="container site-footer__bottom">
+    <p>
+      &copy; {currentYear} {SITE_NAME}. All rights reserved.
+    </p>
+    <div class="site-footer__legal" aria-label="Planned legal pages">
+      <span>Terms of Service (Pending)</span>
+      <span>Privacy Policy (Pending)</span>
+      <span>Mobile Terms (Pending)</span>
+    </div>
+  </div>
+</footer>

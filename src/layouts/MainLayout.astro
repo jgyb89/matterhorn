@@ -1,0 +1,106 @@
+---
+// src/layouts/MainLayout.astro
+import '@fontsource/open-sans/400.css';
+import '@fontsource/open-sans/600.css';
+import '@fontsource/open-sans/700.css';
+import '@fontsource/poppins/500.css';
+import '@fontsource/poppins/600.css';
+import '@fontsource/poppins/700.css';
+import '@fontsource/poppins/800.css';
+import '../styles/global.css';
+
+import BaseHead from '../components/BaseHead.astro';
+import TrackingHead from '../components/TrackingHead.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import {
+  SITE_NAME,
+  SITE_URL,
+  DEFAULT_PAGE_TITLE,
+  DEFAULT_META_DESCRIPTION,
+  CONTACT_INFO,
+} from '../config/site.js';
+
+const {
+  title = DEFAULT_PAGE_TITLE,
+  description = DEFAULT_META_DESCRIPTION,
+  image,
+  noindex = false,
+  pageSchema = null,
+} = Astro.props;
+
+const graphNodes: Record<string, unknown>[] = [
+  {
+    '@type': 'Organization',
+    '@id': `${SITE_URL}/#organization`,
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+  },
+  {
+    '@type': 'WebSite',
+    '@id': `${SITE_URL}/#website`,
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    publisher: {
+      '@id': `${SITE_URL}/#organization`,
+    },
+  },
+];
+
+if (CONTACT_INFO.streetAddress || CONTACT_INFO.phoneDisplay) {
+  graphNodes.push({
+    '@type': 'LocalBusiness',
+    '@id': `${SITE_URL}/#localbusiness`,
+    name: SITE_NAME,
+    url: `${SITE_URL}/`,
+    ...(CONTACT_INFO.phoneDisplay ? { telephone: CONTACT_INFO.phoneDisplay } : {}),
+    ...(CONTACT_INFO.streetAddress
+      ? {
+          address: {
+            '@type': 'PostalAddress',
+            streetAddress: CONTACT_INFO.streetAddress,
+            addressLocality: CONTACT_INFO.city,
+            addressRegion: CONTACT_INFO.state,
+            postalCode: CONTACT_INFO.postalCode,
+            addressCountry: CONTACT_INFO.country,
+          },
+        }
+      : {}),
+  });
+}
+
+if (pageSchema) {
+  if (Array.isArray(pageSchema)) {
+    graphNodes.push(...pageSchema);
+  } else {
+    graphNodes.push(pageSchema);
+  }
+}
+
+const globalSchema = {
+  '@context': 'https://schema.org',
+  '@graph': graphNodes,
+};
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <BaseHead
+      title={title}
+      description={description}
+      image={image}
+      noindex={noindex}
+      schemaGraph={globalSchema}
+    />
+    <TrackingHead />
+  </head>
+  <body>
+    <a href="#main-content" class="skip-link">Skip to main content</a>
+    <Header />
+    <main id="main-content">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

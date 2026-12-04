@@ -1,0 +1,209 @@
+---
+// src/pages/about.astro
+import DOMPurify from 'isomorphic-dompurify';
+import MainLayout from '../layouts/MainLayout.astro';
+import AcademyProgression from '../components/AcademyProgression.astro';
+import { getPageBySlug } from '../lib/api.js';
+import { PROGRESSION_DATA } from '../data/homepage.js';
+import {
+  ABOUT_SEO,
+  ABOUT_HERO,
+  ORIGIN_STORY,
+  SAAS_ECOSYSTEM_STORY,
+  TEAM_BENCH_DATA,
+  ABOUT_GALLERY,
+  ABOUT_CLOSING_CTA,
+} from '../data/about.js';
+
+const cmsAbout = await getPageBySlug('about');
+const pageTitle = cmsAbout?.seo?.title || ABOUT_SEO.title;
+const pageDesc = cmsAbout?.seo?.metaDesc || ABOUT_SEO.description;
+const cleanCmsExtra =
+  cmsAbout?.content && !cmsAbout.content.includes('Created by entrepreneur')
+    ? DOMPurify.sanitize(cmsAbout.content)
+    : '';
+---
+
+<MainLayout title={pageTitle} description={pageDesc}>
+  <!-- About Hero -->
+  <section class="about-hero" aria-labelledby="about-hero-title">
+    <div class="container about-hero__grid">
+      <div class="about-hero__copy">
+        <span class="section-kicker section-kicker--dark">{ABOUT_HERO.kicker}</span>
+        <h1 id="about-hero-title" class="about-hero__title">{ABOUT_HERO.headline}</h1>
+        <p class="about-hero__lead">{ABOUT_HERO.lead}</p>
+
+        <div class="hero-mockup__actions">
+          <a
+            href={ABOUT_HERO.primaryCta.href}
+            target={ABOUT_HERO.primaryCta.external ? '_blank' : undefined}
+            rel={ABOUT_HERO.primaryCta.external ? 'noopener noreferrer' : undefined}
+            class="btn btn--primary"
+          >
+            {ABOUT_HERO.primaryCta.label}
+          </a>
+          <a href={ABOUT_HERO.secondaryCta.href} class="btn btn--ghost-light">
+            {ABOUT_HERO.secondaryCta.label}
+          </a>
+        </div>
+      </div>
+
+      <figure class="about-hero__media">
+        <img
+          class="about-hero__img"
+          src={ABOUT_HERO.image.src}
+          alt={ABOUT_HERO.image.alt}
+          width={ABOUT_HERO.image.width}
+          height={ABOUT_HERO.image.height}
+          fetchpriority="high"
+          decoding="async"
+        />
+      </figure>
+    </div>
+  </section>
+
+  <!-- Origin Story -->
+  <section class="about-section" aria-labelledby="origin-heading">
+    <div class="container story-grid">
+      <div class="story-copy">
+        <div class="story-copy__brand-row">
+          <img
+            class="story-copy__peak"
+            src={ORIGIN_STORY.icon.src}
+            alt=""
+            aria-hidden="true"
+            width={ORIGIN_STORY.icon.width}
+            height={ORIGIN_STORY.icon.height}
+            loading="lazy"
+            decoding="async"
+          />
+          <span class="section-kicker">{ORIGIN_STORY.kicker}</span>
+        </div>
+
+        <h2 id="origin-heading" class="section-title">{ORIGIN_STORY.heading}</h2>
+        {ORIGIN_STORY.paragraphs.map((p) => (
+          <p>{p}</p>
+        ))}
+
+        {cleanCmsExtra && <div class="cms-content" set:html={cleanCmsExtra} />}
+      </div>
+
+      <figure class="story-media__figure">
+        <img
+          class="story-media__img"
+          src={ORIGIN_STORY.image.src}
+          alt={ORIGIN_STORY.image.alt}
+          width={ORIGIN_STORY.image.width}
+          height={ORIGIN_STORY.image.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+    </div>
+  </section>
+
+  <!-- Academy Progression -->
+  <AcademyProgression progression={PROGRESSION_DATA} />
+
+  <!-- Internal SaaS Tools Story -->
+  <section class="saas-section" aria-labelledby="about-saas-heading">
+    <div class="container">
+      <header class="section-header">
+        <span class="section-kicker">{SAAS_ECOSYSTEM_STORY.kicker}</span>
+        <h2 id="about-saas-heading" class="section-title">{SAAS_ECOSYSTEM_STORY.heading}</h2>
+        <p class="section-lead">{SAAS_ECOSYSTEM_STORY.lead}</p>
+      </header>
+
+      <div class="saas-grid">
+        {SAAS_ECOSYSTEM_STORY.tools.map((tool) => (
+          <article class="saas-card">
+            <div class="saas-card__top">
+              <span class="saas-card__monogram" aria-hidden="true">{tool.code}</span>
+              <span class="saas-card__category">{tool.role}</span>
+            </div>
+            <h3 class="saas-card__title">{tool.name}</h3>
+            <p class="saas-card__summary">{tool.detail}</p>
+            {tool.url ? (
+              <a
+                href={tool.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="saas-card__link"
+              >
+                {tool.linkLabel} &rarr;
+              </a>
+            ) : (
+              <span class="saas-card__status">{tool.linkLabel}</span>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Tier 3 Technical Bench -->
+  <section class="about-team-section" aria-labelledby="team-bench-heading">
+    <div class="container">
+      <header class="section-header">
+        <span class="section-kicker section-kicker--dark">{TEAM_BENCH_DATA.kicker}</span>
+        <h2 id="team-bench-heading" class="section-title section-title--light">
+          {TEAM_BENCH_DATA.heading}
+        </h2>
+        <p class="section-lead section-lead--light">{TEAM_BENCH_DATA.lead}</p>
+      </header>
+
+      <div class="about-team-grid">
+        {TEAM_BENCH_DATA.cards.map((card) => (
+          <article class="difference-pillar">
+            <h3 class="difference-pillar__title">{card.title}</h3>
+            <p class="difference-pillar__detail">{card.detail}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Field Photography & Closing CTA -->
+  <section class="about-section" aria-labelledby="about-cta-heading">
+    <div class="container">
+      <div class="about-gallery-grid">
+        {ABOUT_GALLERY.map((photo) => (
+          <figure class="gallery-card">
+            <img
+              class="gallery-card__img"
+              src={photo.src}
+              alt={photo.alt}
+              width={photo.width}
+              height={photo.height}
+              loading="lazy"
+              decoding="async"
+            />
+            <figcaption class="gallery-card__caption">{photo.caption}</figcaption>
+          </figure>
+        ))}
+      </div>
+
+      <div class="about-cta-band">
+        <div class="about-cta-band__copy">
+          <span class="section-kicker">{ABOUT_CLOSING_CTA.kicker}</span>
+          <h2 id="about-cta-heading" class="section-title">{ABOUT_CLOSING_CTA.heading}</h2>
+          <p class="section-lead">{ABOUT_CLOSING_CTA.lead}</p>
+        </div>
+
+        <div class="about-cta-band__actions">
+          <a
+            href={ABOUT_CLOSING_CTA.primaryCta.href}
+            target={ABOUT_CLOSING_CTA.primaryCta.external ? '_blank' : undefined}
+            rel={ABOUT_CLOSING_CTA.primaryCta.external ? 'noopener noreferrer' : undefined}
+            class="btn btn--primary"
+          >
+            {ABOUT_CLOSING_CTA.primaryCta.label}
+          </a>
+          <a href={ABOUT_CLOSING_CTA.secondaryCta.href} class="btn btn--outline">
+            {ABOUT_CLOSING_CTA.secondaryCta.label}
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</MainLayout>

@@ -1,0 +1,66 @@
+---
+// src/components/FeaturedGuidesSection.astro
+interface GuideCard {
+  id: string;
+  category: string;
+  date: string;
+  title: string;
+  excerpt: string;
+  image: string;
+  width: number;
+  height: number;
+  alt: string;
+  href: string;
+}
+
+interface Props {
+  guides: {
+    kicker: string;
+    heading: string;
+    lead: string;
+    posts: readonly GuideCard[];
+  };
+}
+
+const { guides } = Astro.props;
+---
+
+<section class="guides-section" id="guides" aria-labelledby="guides-heading">
+  <div class="container">
+    <header class="section-header">
+      <span class="section-kicker">{guides.kicker}</span>
+      <h2 id="guides-heading" class="section-title">{guides.heading}</h2>
+      <p class="section-lead">{guides.lead}</p>
+    </header>
+
+    <div class="guides-grid">
+      {guides.posts.map((post) => (
+        <article class="guide-card">
+          <div class="guide-card__media">
+            <img
+              class="guide-card__img"
+              src={post.image}
+              alt={post.alt}
+              width={post.width}
+              height={post.height}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+
+          <div class="guide-card__body">
+            <div class="guide-card__meta">
+              <span class="guide-card__category">{post.category}</span>
+              <span class="guide-card__date">{post.date}</span>
+            </div>
+            <h3 class="guide-card__title">{post.title}</h3>
+            <p class="guide-card__excerpt">{post.excerpt}</p>
+            <a href={post.href} class="guide-card__link">
+              Get playbook alerts &rarr;
+            </a>
+          </div>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

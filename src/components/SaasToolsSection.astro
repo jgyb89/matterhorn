@@ -1,0 +1,105 @@
+---
+// src/components/SaasToolsSection.astro
+interface SaasTool {
+  code: string;
+  category: string;
+  name: string;
+  summary: string;
+  url: string;
+  linkLabel: string;
+}
+
+interface Props {
+  saas: {
+    kicker: string;
+    heading: string;
+    lead: string;
+    tools: readonly SaasTool[];
+    workflowsKicker: string;
+    workflowsHeading: string;
+    workflowsImage: {
+      src: string;
+      width: number;
+      height: number;
+      alt: string;
+    };
+    workflows: readonly string[];
+    cta: {
+      label: string;
+      href: string;
+      external?: boolean;
+    };
+  };
+}
+
+const { saas } = Astro.props;
+---
+
+<section class="saas-section" id="tools" aria-labelledby="tools-heading">
+  <div class="container">
+    <header class="section-header">
+      <span class="section-kicker">{saas.kicker}</span>
+      <h2 id="tools-heading" class="section-title">{saas.heading}</h2>
+      <p class="section-lead">{saas.lead}</p>
+    </header>
+
+    <div class="saas-grid">
+      {saas.tools.map((tool) => (
+        <article class="saas-card">
+          <div class="saas-card__top">
+            <span class="saas-card__monogram" aria-hidden="true">{tool.code}</span>
+            <span class="saas-card__category">{tool.category}</span>
+          </div>
+
+          <h3 class="saas-card__title">{tool.name}</h3>
+          <p class="saas-card__summary">{tool.summary}</p>
+
+          {tool.url ? (
+            <a
+              href={tool.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="saas-card__link"
+            >
+              {tool.linkLabel} &rarr;
+            </a>
+          ) : (
+            <span class="saas-card__status">{tool.linkLabel}</span>
+          )}
+        </article>
+      ))}
+    </div>
+
+    <article class="saas-workflows" aria-labelledby="saas-workflows-heading">
+      <div class="saas-workflows__media">
+        <img
+          class="saas-workflows__img"
+          src={saas.workflowsImage.src}
+          alt={saas.workflowsImage.alt}
+          width={saas.workflowsImage.width}
+          height={saas.workflowsImage.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+
+      <div class="saas-workflows__body">
+        <span class="section-kicker">{saas.workflowsKicker}</span>
+        <h3 id="saas-workflows-heading" class="saas-workflows__heading">{saas.workflowsHeading}</h3>
+        <ul class="saas-workflows__list">
+          {saas.workflows.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+        <a
+          href={saas.cta.href}
+          target={saas.cta.external ? '_blank' : undefined}
+          rel={saas.cta.external ? 'noopener noreferrer' : undefined}
+          class="btn btn--primary"
+        >
+          {saas.cta.label}
+        </a>
+      </div>
+    </article>
+  </div>
+</section>

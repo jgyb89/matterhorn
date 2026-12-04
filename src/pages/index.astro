@@ -1,0 +1,38 @@
+---
+// src/pages/index.astro
+import MainLayout from '../layouts/MainLayout.astro';
+import HomeHero from '../components/HomeHero.astro';
+import AcademyProgression from '../components/AcademyProgression.astro';
+import MembershipTiers from '../components/MembershipTiers.astro';
+import SaasToolsSection from '../components/SaasToolsSection.astro';
+import MatterhornDifference from '../components/MatterhornDifference.astro';
+import BrandStorySection from '../components/BrandStorySection.astro';
+import PartnerStrip from '../components/PartnerStrip.astro';
+import MediaGallerySection from '../components/MediaGallerySection.astro';
+import NewsletterCtaSection from '../components/NewsletterCtaSection.astro';
+
+import {
+  HOMEPAGE_SEO,
+  HERO_DATA,
+  PROGRESSION_DATA,
+  MEMBERSHIP_DATA,
+  SAAS_TOOLS_DATA,
+  ENTERPRISE_DATA,
+  STORY_DATA,
+  PARTNER_LOGOS,
+  GALLERY_DATA,
+  ACADEMY_CTA_DATA,
+} from '../data/homepage.js';
+---
+
+<MainLayout title={HOMEPAGE_SEO.title} description={HOMEPAGE_SEO.description}>
+  <HomeHero hero={HERO_DATA} />
+  <AcademyProgression progression={PROGRESSION_DATA} />
+  <BrandStorySection story={STORY_DATA} />
+  <PartnerStrip logos={PARTNER_LOGOS} />
+  <MatterhornDifference difference={ENTERPRISE_DATA} />
+  <MediaGallerySection gallery={GALLERY_DATA} />
+  <MembershipTiers membership={MEMBERSHIP_DATA} />
+  <SaasToolsSection saas={SAAS_TOOLS_DATA} />
+  <NewsletterCtaSection newsletter={ACADEMY_CTA_DATA} />
+</MainLayout>

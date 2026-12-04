@@ -1,0 +1,96 @@
+---
+// src/components/MatterhornDifference.astro
+interface DifferencePillar {
+  title: string;
+  detail: string;
+}
+
+interface DifferenceCta {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+interface Props {
+  difference: {
+    kicker: string;
+    heading: string;
+    lead: string;
+    backgroundImage: { src: string; width: number; height: number };
+    featureImage: { src: string; width: number; height: number; alt: string };
+    pillars: readonly DifferencePillar[];
+    cta: DifferenceCta;
+    secondaryCta?: DifferenceCta;
+  };
+}
+
+const { difference } = Astro.props;
+---
+
+<section class="difference-section" aria-labelledby="difference-heading">
+  <img
+    class="difference-section__bg"
+    src={difference.backgroundImage.src}
+    alt=""
+    aria-hidden="true"
+    width={difference.backgroundImage.width}
+    height={difference.backgroundImage.height}
+    loading="lazy"
+    decoding="async"
+  />
+  <div class="difference-section__scrim" aria-hidden="true"></div>
+
+  <div class="container difference-grid">
+    <div class="difference-copy">
+      <header class="section-header">
+        <span class="section-kicker section-kicker--dark">{difference.kicker}</span>
+        <h2 id="difference-heading" class="section-title section-title--light">
+          {difference.heading}
+        </h2>
+        <p class="section-lead section-lead--light">{difference.lead}</p>
+      </header>
+
+      <ul class="difference-pillars">
+        {difference.pillars.map((pillar) => (
+          <li class="difference-pillar">
+            <h3 class="difference-pillar__title">{pillar.title}</h3>
+            <p class="difference-pillar__detail">{pillar.detail}</p>
+          </li>
+        ))}
+      </ul>
+
+      <div class="hero-mockup__actions">
+        <a
+          href={difference.cta.href}
+          target={difference.cta.external ? '_blank' : undefined}
+          rel={difference.cta.external ? 'noopener noreferrer' : undefined}
+          class="btn btn--primary"
+        >
+          {difference.cta.label}
+        </a>
+        {difference.secondaryCta && (
+          <a
+            href={difference.secondaryCta.href}
+            target={difference.secondaryCta.external ? '_blank' : undefined}
+            rel={difference.secondaryCta.external ? 'noopener noreferrer' : undefined}
+            class="btn btn--ghost-light"
+          >
+            {difference.secondaryCta.label}
+          </a>
+        )}
+      </div>
+    </div>
+
+    <figure class="difference-media">
+      <img
+        class="difference-media__img"
+        src={difference.featureImage.src}
+        alt={difference.featureImage.alt}
+        width={difference.featureImage.width}
+        height={difference.featureImage.height}
+        loading="lazy"
+        decoding="async"
+      />
+    </figure>
+  </div>
+</section>

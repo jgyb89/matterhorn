@@ -1,0 +1,91 @@
+---
+// src/components/MediaGallerySection.astro
+interface GalleryPhoto {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption: string;
+  featured: boolean;
+}
+
+interface Props {
+  gallery: {
+    kicker: string;
+    heading: string;
+    lead: string;
+    photos: readonly GalleryPhoto[];
+    seminarSpotlight: {
+      kicker: string;
+      title: string;
+      summary: string;
+      details: readonly string[];
+      image: { src: string; width: number; height: number; alt: string };
+      cta: { label: string; href: string; external?: boolean };
+    };
+  };
+}
+
+const { gallery } = Astro.props;
+const { seminarSpotlight } = gallery;
+---
+
+<section class="gallery-section" id="gallery" aria-labelledby="gallery-heading">
+  <div class="container">
+    <header class="section-header">
+      <span class="section-kicker">{gallery.kicker}</span>
+      <h2 id="gallery-heading" class="section-title">{gallery.heading}</h2>
+      <p class="section-lead">{gallery.lead}</p>
+    </header>
+
+    <div class="gallery-grid">
+      {gallery.photos.map((photo) => (
+        <figure class={`gallery-card ${photo.featured ? 'gallery-card--featured' : ''}`}>
+          <img
+            class="gallery-card__img"
+            src={photo.src}
+            alt={photo.alt}
+            width={photo.width}
+            height={photo.height}
+            loading="lazy"
+            decoding="async"
+          />
+          <figcaption class="gallery-card__caption">{photo.caption}</figcaption>
+        </figure>
+      ))}
+    </div>
+
+    <article class="seminar-spotlight" aria-labelledby="seminar-heading">
+      <div class="seminar-spotlight__media">
+        <img
+          class="seminar-spotlight__img"
+          src={seminarSpotlight.image.src}
+          alt={seminarSpotlight.image.alt}
+          width={seminarSpotlight.image.width}
+          height={seminarSpotlight.image.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </div>
+
+      <div class="seminar-spotlight__body">
+        <span class="section-kicker">{seminarSpotlight.kicker}</span>
+        <h3 id="seminar-heading" class="seminar-spotlight__title">{seminarSpotlight.title}</h3>
+        <p>{seminarSpotlight.summary}</p>
+        <ul class="seminar-spotlight__meta">
+          {seminarSpotlight.details.map((detail) => (
+            <li>{detail}</li>
+          ))}
+        </ul>
+        <a
+          href={seminarSpotlight.cta.href}
+          target={seminarSpotlight.cta.external ? '_blank' : undefined}
+          rel={seminarSpotlight.cta.external ? 'noopener noreferrer' : undefined}
+          class="btn btn--secondary"
+        >
+          {seminarSpotlight.cta.label}
+        </a>
+      </div>
+    </article>
+  </div>
+</section>

@@ -1,0 +1,60 @@
+---
+// src/components/BaseHead.astro
+import { DEFAULT_PAGE_TITLE, DEFAULT_META_DESCRIPTION, SITE_URL } from '../config/site.js';
+import { ClientRouter } from 'astro:transitions';
+import { withBase } from '../lib/url.js';
+
+const {
+  title = DEFAULT_PAGE_TITLE,
+  description = DEFAULT_META_DESCRIPTION,
+  image = '/favicon.svg',
+  noindex = false,
+  schemaGraph = null,
+} = Astro.props;
+
+// Ensure canonical URL always ends with a trailing slash to match vercel.json & astro.config.mjs
+let pathname = Astro.url.pathname;
+if (!pathname.endsWith('/')) {
+  pathname += '/';
+}
+const canonical = new URL(pathname, SITE_URL).href;
+const resolvedImage = image.startsWith('http') ? image : withBase(image);
+const ogImage = new URL(resolvedImage, SITE_URL).href;
+
+// Automatically noindex staging builds if GITHUB_PAGES is set
+const isStaging = import.meta.env.GITHUB_PAGES === 'true';
+const shouldNoIndex = noindex || isStaging;
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
+<meta name="theme-color" content="#0b1528" />
+
+<title>{title}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonical} />
+
+<!-- Enables smooth SPA view transitions and fires 'astro:page-load' lifecycle events -->
+<ClientRouter />
+
+<!-- Prevent search engines from indexing thank-you pages or staging environments -->
+{shouldNoIndex && <meta name="robots" content="noindex,follow" />}
+
+<!-- Open Graph / Social Sharing Metadata -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:image" content={ogImage} />
+
+<!-- Twitter Card Metadata -->
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={ogImage} />
+
+<!-- Composable JSON-LD Structured Data Graph -->
+{schemaGraph && (
+  <script is:inline type="application/ld+json" set:html={JSON.stringify(schemaGraph)} />
+)}

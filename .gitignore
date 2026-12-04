@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+.astro/
+.vercel/
+
+# environment variables
+.env
+.env.*
+!.env.example
+
+# macOS / logs
+.DS_Store
+npm-debug.log*
+
+# Duplicate backup directory
+wordpress-headless-theme copy/

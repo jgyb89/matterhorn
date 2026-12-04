@@ -1,0 +1,75 @@
+---
+// src/components/BrandStorySection.astro
+interface ImageAsset {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+}
+
+interface Props {
+  story: {
+    kicker: string;
+    heading: string;
+    lead: string;
+    paragraphs: readonly string[];
+    highlights: readonly string[];
+    cta: { label: string; href: string };
+    icon: { src: string; width: number; height: number };
+    image: ImageAsset;
+  };
+}
+
+const { story } = Astro.props;
+---
+
+<section class="story-section" id="story" aria-labelledby="story-heading">
+  <div class="container story-grid">
+    <div class="story-copy">
+      <div class="story-copy__brand-row">
+        <img
+          class="story-copy__peak"
+          src={story.icon.src}
+          alt=""
+          aria-hidden="true"
+          width={story.icon.width}
+          height={story.icon.height}
+          loading="lazy"
+          decoding="async"
+        />
+        <span class="section-kicker">{story.kicker}</span>
+      </div>
+
+      <h2 id="story-heading" class="section-title">{story.heading}</h2>
+      <p class="section-lead">{story.lead}</p>
+
+      {story.paragraphs.map((paragraph) => (
+        <p>{paragraph}</p>
+      ))}
+
+      <ul class="story-copy__list">
+        {story.highlights.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+
+      <a href={story.cta.href} class="btn btn--secondary">
+        {story.cta.label}
+      </a>
+    </div>
+
+    <div class="story-media">
+      <figure class="story-media__figure">
+        <img
+          class="story-media__img"
+          src={story.image.src}
+          alt={story.image.alt}
+          width={story.image.width}
+          height={story.image.height}
+          loading="lazy"
+          decoding="async"
+        />
+      </figure>
+    </div>
+  </div>
+</section>

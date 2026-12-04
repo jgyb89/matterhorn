@@ -1,0 +1,92 @@
+---
+// src/components/HomeHero.astro
+interface HeroCta {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+interface Props {
+  hero: {
+    headline: string;
+    subheadline: string;
+    primaryCta: HeroCta;
+    secondaryCta: HeroCta;
+    backgroundImage: { src: string; width: number; height: number };
+    portraitImage: { src: string; width: number; height: number; alt: string };
+  };
+}
+
+const { hero } = Astro.props;
+---
+
+<section class="hero-mockup" aria-labelledby="hero-title">
+  <img
+    class="hero-mockup__bg"
+    src={hero.backgroundImage.src}
+    alt=""
+    aria-hidden="true"
+    width={hero.backgroundImage.width}
+    height={hero.backgroundImage.height}
+    fetchpriority="high"
+    decoding="async"
+  />
+  <div class="hero-mockup__scrim" aria-hidden="true"></div>
+
+  <div class="container hero-mockup__grid">
+    <div class="hero-mockup__content">
+      <h1 id="hero-title" class="hero-mockup__title">{hero.headline}</h1>
+      <p class="hero-mockup__lead">{hero.subheadline}</p>
+
+      <div class="hero-mockup__actions">
+        <a
+          href={hero.primaryCta.href}
+          target={hero.primaryCta.external ? '_blank' : undefined}
+          rel={hero.primaryCta.external ? 'noopener noreferrer' : undefined}
+          class="btn btn--primary"
+        >
+          {hero.primaryCta.label}
+        </a>
+        <a
+          href={hero.secondaryCta.href}
+          target={hero.secondaryCta.external ? '_blank' : undefined}
+          rel={hero.secondaryCta.external ? 'noopener noreferrer' : undefined}
+          class="btn btn--ghost-light"
+        >
+          {hero.secondaryCta.label}
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-mockup__media">
+      <svg width="0" height="0" aria-hidden="true" style="position:absolute;inline-size:0;block-size:0;overflow:hidden">
+        <defs>
+          <filter id="portrait-feather" x="-5%" y="-5%" width="110%" height="110%">
+            <feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="softAlpha" />
+            <feComponentTransfer in="softAlpha" result="cleanAlpha">
+              <feFuncA type="linear" slope="1.6" intercept="-0.3" />
+            </feComponentTransfer>
+            <feComposite in="SourceGraphic" in2="cleanAlpha" operator="in" result="smoothPortrait" />
+            <feGaussianBlur in="cleanAlpha" stdDeviation="3.5" result="blur" />
+            <feComposite in="cleanAlpha" in2="blur" operator="arithmetic" k1="0" k2="1" k3="-1" k4="0" result="innerEdge" />
+            <feFlood flood-color="#05060b" flood-opacity="0.85" result="shadowColor" />
+            <feComposite in="shadowColor" in2="innerEdge" operator="in" result="innerShadow" />
+            <feMerge>
+              <feMergeNode in="smoothPortrait" />
+              <feMergeNode in="innerShadow" />
+            </feMerge>
+          </filter>
+        </defs>
+      </svg>
+      <img
+        class="hero-mockup__portrait"
+        src={hero.portraitImage.src}
+        alt={hero.portraitImage.alt}
+        width={hero.portraitImage.width}
+        height={hero.portraitImage.height}
+        fetchpriority="high"
+        decoding="async"
+      />
+    </div>
+  </div>
+</section>

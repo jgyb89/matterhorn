@@ -1,0 +1,243 @@
+---
+// src/components/Header.astro
+import { SITE_NAME, NAV_LINKS, SKOOL_URL } from '../config/site.js';
+import { withBase } from '../lib/url.js';
+
+const rawPath = Astro.url.pathname;
+const currentPath = rawPath.endsWith('/') ? rawPath : `${rawPath}/`;
+const homePath = withBase('/');
+---
+
+<header class="site-header" id="site-header">
+  <div class="container site-header__inner">
+    <a href={homePath} class="site-header__brand" aria-label={`${SITE_NAME} Home`}>
+      <img
+        class="site-header__logo"
+        src={withBase('/images/brand/logo-white.webp')}
+        alt={SITE_NAME}
+        width="1658"
+        height="582"
+        decoding="async"
+      />
+    </a>
+
+    <nav class="site-nav" aria-label="Primary">
+      <button
+        class="menu-button"
+        type="button"
+        popovertarget="site-menu"
+        popovertargetaction="toggle"
+        aria-controls="site-menu"
+        aria-expanded="false"
+      >
+        <span>Menu</span>
+      </button>
+
+      <ul id="site-menu" class="site-menu" popover="auto">
+        {NAV_LINKS.map((item) => {
+          const isCurrent =
+            item.href === homePath
+              ? currentPath === homePath
+              : !item.href.includes('#') && currentPath.startsWith(item.href);
+          return (
+            <li>
+              <a
+                href={item.href}
+                class="site-nav__link"
+                aria-current={isCurrent ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          );
+        })}
+
+        <li class="site-menu__cta-item">
+          <div class="site-header__actions">
+            <a
+              href={SKOOL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn--primary"
+            >
+              Join Academy
+            </a>
+          </div>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  let navCleanup: (() => void) | null = null;
+
+  function initHeaderNav() {
+    navCleanup?.();
+    navCleanup = null;
+
+    const header = document.getElementById('site-header');
+    const inner = header?.querySelector('.site-header__inner');
+    const menu = document.getElementById('site-menu');
+    const menuButton = header?.querySelector('.menu-button');
+
+    if (!(header instanceof HTMLElement) || !(inner instanceof HTMLElement) || !(menu instanceof HTMLElement)) {
+      return;
+    }
+
+    const supportsPopover = Object.hasOwn(HTMLElement.prototype, 'popover');
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    let lastCollapsedWidth = 0;
+    let rafId = 0;
+
+    const isPopoverCurrentlyOpen = () => {
+      try {
+        if (menu.matches(':popover-open')) return true;
+      } catch {
+        // Ignore in browsers without :popover-open selector support
+      }
+      return menu.classList.contains(':popover-open');
+    };
+
+    const syncAriaExpanded = (expanded: boolean) => {
+      if (menuButton instanceof HTMLElement) {
+        menuButton.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      }
+    };
+
+    const closeMobileMenu = () => {
+      if (header.classList.contains('is-wide')) return;
+      if (supportsPopover && typeof menu.hidePopover === 'function') {
+        try {
+          if (isPopoverCurrentlyOpen()) menu.hidePopover();
+        } catch {
+          // Ignore if already closed
+        }
+      } else {
+        menu.classList.remove(':popover-open');
+      }
+      syncAriaExpanded(false);
+    };
+
+    const measureAndUpdate = (forceMeasure = false) => {
+      const currentlyWide = header.classList.contains('is-wide');
+      if (!forceMeasure && !currentlyWide && header.clientWidth <= lastCollapsedWidth) {
+        return;
+      }
+
+      const wasOpen = !currentlyWide && isPopoverCurrentlyOpen();
+
+      header.classList.add('is-measuring');
+      header.classList.add('is-wide');
+      menu.removeAttribute('popover');
+      menu.classList.remove(':popover-open');
+
+      const fits = inner.scrollWidth <= inner.clientWidth;
+
+      if (fits) {
+        lastCollapsedWidth = 0;
+        syncAriaExpanded(false);
+      } else {
+        header.classList.remove('is-wide');
+        menu.setAttribute('popover', 'auto');
+        lastCollapsedWidth = header.clientWidth;
+
+        if (wasOpen) {
+          if (supportsPopover && typeof menu.showPopover === 'function') {
+            try {
+              menu.showPopover();
+            } catch {
+              // Ignore if already open or detached
+            }
+          } else {
+            menu.classList.add(':popover-open');
+          }
+          syncAriaExpanded(true);
+        } else {
+          syncAriaExpanded(false);
+        }
+      }
+
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        header.classList.remove('is-measuring');
+      });
+    };
+
+    if (supportsPopover) {
+      menu.addEventListener(
+        'toggle',
+        (event) => {
+          const toggleEvent = event as ToggleEvent;
+          syncAriaExpanded(toggleEvent.newState === 'open');
+        },
+        { signal }
+      );
+    } else if (menuButton instanceof HTMLElement) {
+      menuButton.addEventListener(
+        'click',
+        () => {
+          const nextOpen = !menu.classList.contains(':popover-open');
+          menu.classList.toggle(':popover-open', nextOpen);
+          syncAriaExpanded(nextOpen);
+        },
+        { signal }
+      );
+
+      document.addEventListener(
+        'keydown',
+        (event) => {
+          if (event.key === 'Escape' && menu.classList.contains(':popover-open')) {
+            menu.classList.remove(':popover-open');
+            syncAriaExpanded(false);
+            menuButton.focus();
+          }
+        },
+        { signal }
+      );
+    }
+
+    menu.addEventListener(
+      'click',
+      (event) => {
+        const target = event.target;
+        if (target instanceof HTMLElement && target.closest('a')) {
+          closeMobileMenu();
+        }
+      },
+      { signal }
+    );
+
+    let resizeRafId = 0;
+    const observer = new ResizeObserver(() => {
+      cancelAnimationFrame(resizeRafId);
+      resizeRafId = requestAnimationFrame(() => {
+        if (!signal.aborted) measureAndUpdate(false);
+      });
+    });
+    observer.observe(header);
+
+    measureAndUpdate(true);
+
+    if (document.fonts?.ready) {
+      document.fonts.ready.then(() => {
+        if (!signal.aborted) measureAndUpdate(true);
+      });
+    }
+
+    navCleanup = () => {
+      cancelAnimationFrame(rafId);
+      cancelAnimationFrame(resizeRafId);
+      observer.disconnect();
+      controller.abort();
+    };
+  }
+
+  document.addEventListener('astro:page-load', initHeaderNav);
+  document.addEventListener('astro:before-swap', () => {
+    navCleanup?.();
+    navCleanup = null;
+  });
+</script>

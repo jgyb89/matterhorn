@@ -1,0 +1,48 @@
+---
+// src/pages/contact.astro
+import MainLayout from '../layouts/MainLayout.astro';
+import ContactForm from '../components/ContactForm.jsx';
+import { SITE_NAME, CONTACT_INFO, SKOOL_URL } from '../config/site.js';
+---
+
+<MainLayout
+  title={`Contact | ${SITE_NAME}'s Marketing Academy`}
+  description={`Contact ${SITE_NAME} for Marketing Academy questions, Tier 2 SaaS onboarding, or Tier 3 Enterprise SMS, Short Code, 10DLC, email, and call center support.`}
+>
+  <section class="page-hero">
+    <div class="container">
+      <span class="page-hero__kicker">GET IN TOUCH</span>
+      <h1 class="page-hero__title">Connect With Joe &amp; the Technical Team</h1>
+      <p class="page-hero__lead">
+        Questions about joining the Marketing Academy ($9–$999/mo), setting up LeadBranch
+        and LanderPage in Tier 2, or scaling Tier 3 Short Code, 10DLC, email, and call center
+        systems? Fill out the form below
+        {CONTACT_INFO.phoneDisplay && CONTACT_INFO.phoneHref ? (
+          <>
+            , call <a href={CONTACT_INFO.phoneHref}>{CONTACT_INFO.phoneDisplay}</a>
+          </>
+        ) : null}
+        {CONTACT_INFO.email ? (
+          <>
+            , or email <a href={`mailto:${CONTACT_INFO.email}`}>{CONTACT_INFO.email}</a>
+          </>
+        ) : null}
+        .
+      </p>
+      <a
+        href={SKOOL_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="btn btn--primary"
+      >
+        Enroll in the Academy
+      </a>
+    </div>
+  </section>
+
+  <section class="page-section">
+    <div class="container">
+      <ContactForm client:load submitLabel="Send Message" />
+    </div>
+  </section>
+</MainLayout>

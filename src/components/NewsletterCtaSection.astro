@@ -1,0 +1,237 @@
+---
+// src/components/NewsletterCtaSection.astro
+interface CtaLink {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+interface Props {
+  newsletter: {
+    kicker: string;
+    heading: string;
+    lead: string;
+    backgroundImage: { src: string; width: number; height: number };
+    primaryCta?: CtaLink;
+    secondaryCta?: CtaLink;
+    privacyNote: string;
+    contactPreview: {
+      email: string;
+      phoneDisplay: string;
+      phoneHref: string;
+    };
+  };
+}
+
+const { newsletter } = Astro.props;
+---
+
+<section class="newsletter-section" id="newsletter" aria-labelledby="newsletter-heading">
+  <img
+    class="newsletter-section__bg"
+    src={newsletter.backgroundImage.src}
+    alt=""
+    aria-hidden="true"
+    width={newsletter.backgroundImage.width}
+    height={newsletter.backgroundImage.height}
+    loading="lazy"
+    decoding="async"
+  />
+
+  <div class="container">
+    <div class="newsletter-card">
+      <div class="newsletter-card__copy">
+        <span class="section-kicker">{newsletter.kicker}</span>
+        <h2 id="newsletter-heading" class="section-title">{newsletter.heading}</h2>
+        <p class="section-lead">{newsletter.lead}</p>
+
+        {(newsletter.primaryCta || newsletter.secondaryCta) && (
+          <div class="newsletter-card__actions">
+            {newsletter.primaryCta && (
+              <a
+                href={newsletter.primaryCta.href}
+                target={newsletter.primaryCta.external ? '_blank' : undefined}
+                rel={newsletter.primaryCta.external ? 'noopener noreferrer' : undefined}
+                class="btn btn--primary"
+              >
+                {newsletter.primaryCta.label}
+              </a>
+            )}
+            {newsletter.secondaryCta && (
+              <a
+                href={newsletter.secondaryCta.href}
+                target={newsletter.secondaryCta.external ? '_blank' : undefined}
+                rel={newsletter.secondaryCta.external ? 'noopener noreferrer' : undefined}
+                class="btn btn--outline"
+              >
+                {newsletter.secondaryCta.label}
+              </a>
+            )}
+          </div>
+        )}
+
+        <div class="newsletter-card__contact">
+          {newsletter.contactPreview.email && (
+            <a href={`mailto:${newsletter.contactPreview.email}`}>
+              {newsletter.contactPreview.email}
+            </a>
+          )}
+          {newsletter.contactPreview.phoneDisplay && newsletter.contactPreview.phoneHref && (
+            <a href={newsletter.contactPreview.phoneHref}>
+              {newsletter.contactPreview.phoneDisplay}
+            </a>
+          )}
+        </div>
+      </div>
+
+      <form
+        id="newsletter-mockup-form"
+        class="newsletter-form"
+        method="POST"
+        action="#newsletter"
+        novalidate
+      >
+        <div class="newsletter-form__row">
+          <div class="newsletter-form__field">
+            <label for="newsletter-name">First Name</label>
+            <input
+              id="newsletter-name"
+              name="firstName"
+              type="text"
+              autocomplete="given-name"
+              enterkeyhint="next"
+              aria-invalid="false"
+              placeholder="Jane"
+            />
+          </div>
+
+          <div class="newsletter-form__field">
+            <div class="newsletter-form__label-row">
+              <label for="newsletter-email">
+                Email Address <span aria-hidden="true">*</span>
+              </label>
+              <span id="newsletter-email-hint" class="contact-form__hint">
+                Format: you@example.com
+              </span>
+            </div>
+            <input
+              id="newsletter-email"
+              name="email"
+              type="email"
+              required
+              autocomplete="email"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="done"
+              aria-invalid="false"
+              aria-describedby="newsletter-email-hint"
+              placeholder="you@example.com"
+            />
+            <p id="newsletter-email-error" class="contact-form__field-error" hidden>
+              Enter an email address in the format you@example.com.
+            </p>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn--secondary">
+          Get Academy Updates
+        </button>
+
+        <p class="newsletter-form__note">{newsletter.privacyNote}</p>
+
+        <div id="newsletter-status" class="newsletter-form__status" role="status" hidden></div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<script>
+  let newsletterCleanup: (() => void) | null = null;
+
+  function initNewsletterMockup() {
+    newsletterCleanup?.();
+    newsletterCleanup = null;
+
+    const form = document.getElementById('newsletter-mockup-form');
+    const emailInput = document.getElementById('newsletter-email');
+    const emailError = document.getElementById('newsletter-email-error');
+    const statusBox = document.getElementById('newsletter-status');
+
+    if (
+      !(form instanceof HTMLFormElement) ||
+      !(emailInput instanceof HTMLInputElement) ||
+      !(emailError instanceof HTMLElement) ||
+      !(statusBox instanceof HTMLElement)
+    ) {
+      return;
+    }
+
+    const controller = new AbortController();
+    const { signal } = controller;
+    let interacted = false;
+
+    const isValidEmail = (value: string) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+
+    const setInvalidState = (invalid: boolean) => {
+      emailInput.setAttribute('aria-invalid', invalid ? 'true' : 'false');
+      emailError.hidden = !invalid;
+      emailInput.setAttribute(
+        'aria-describedby',
+        invalid ? 'newsletter-email-hint newsletter-email-error' : 'newsletter-email-hint'
+      );
+    };
+
+    emailInput.addEventListener(
+      'input',
+      () => {
+        interacted = true;
+        if (emailInput.getAttribute('aria-invalid') === 'true' && isValidEmail(emailInput.value)) {
+          setInvalidState(false);
+        }
+      },
+      { signal }
+    );
+
+    emailInput.addEventListener(
+      'blur',
+      () => {
+        if (!interacted) return;
+        setInvalidState(!isValidEmail(emailInput.value));
+      },
+      { signal }
+    );
+
+    form.addEventListener(
+      'submit',
+      (event) => {
+        event.preventDefault();
+        interacted = true;
+
+        if (!isValidEmail(emailInput.value)) {
+          setInvalidState(true);
+          statusBox.hidden = true;
+          statusBox.textContent = '';
+          emailInput.focus();
+          return;
+        }
+
+        setInvalidState(false);
+        statusBox.textContent =
+          'Thanks! You are subscribed for Joey Matterhorn Marketing Academy updates.';
+        statusBox.hidden = false;
+        form.reset();
+        interacted = false;
+      },
+      { signal }
+    );
+
+    newsletterCleanup = () => controller.abort();
+  }
+
+  document.addEventListener('astro:page-load', initNewsletterMockup);
+  document.addEventListener('astro:before-swap', () => {
+    newsletterCleanup?.();
+    newsletterCleanup = null;
+  });
+</script>

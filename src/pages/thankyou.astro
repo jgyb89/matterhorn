@@ -1,0 +1,36 @@
+---
+// src/pages/thankyou.astro
+import MainLayout from '../layouts/MainLayout.astro';
+import { SITE_NAME } from '../config/site.js';
+import { withBase } from '../lib/url.js';
+---
+
+<MainLayout title={`Thank You | ${SITE_NAME}`} noindex={true}>
+  <section class="page-section" style="text-align: center; padding-block: 6rem;">
+    <div class="container">
+      <h1 style="margin-block-end: 1rem;">Message Received</h1>
+      <p style="margin-block-end: 2rem; color: var(--color-muted);">
+        Thank you for reaching out to {SITE_NAME}. We&rsquo;ll be in touch shortly.
+      </p>
+      <a href={withBase('/')} class="btn btn--primary">&larr; Return to Homepage</a>
+    </div>
+  </section>
+
+  <!-- Isolated GA4 Lead Conversion Event (ClientRouter-safe via astro:page-load) -->
+  <script is:inline>
+    if (!window.__jmThankYouListenerBound) {
+      window.__jmThankYouListenerBound = true;
+      document.addEventListener('astro:page-load', function () {
+        if (!window.location.pathname.includes('/thankyou')) return;
+        if (window.__jmLeadTrackedPath === window.location.href) return;
+        if (typeof gtag === 'function') {
+          window.__jmLeadTrackedPath = window.location.href;
+          gtag('event', 'generate_lead', {
+            event_category: 'engagement',
+            event_label: 'Contact Form Submission',
+          });
+        }
+      });
+    }
+  </script>
+</MainLayout>

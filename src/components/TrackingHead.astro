@@ -1,0 +1,22 @@
+---
+// src/components/TrackingHead.astro
+// Global Analytics Base Script.
+// IMPORTANT: Always set Joey Matterhorn's dedicated PUBLIC_GA_MEASUREMENT_ID in .env and Vercel.
+// Never reuse another client's GA4 ID.
+const GA_MEASUREMENT_ID = (import.meta.env.PUBLIC_GA_MEASUREMENT_ID || '').trim();
+---
+
+{GA_MEASUREMENT_ID && (
+  <>
+    <script async src={`https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`}></script>
+    <script is:inline define:vars={{ GA_MEASUREMENT_ID }}>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() {
+        window.dataLayer.push(arguments);
+      }
+      window.gtag = window.gtag || gtag;
+      gtag('js', new Date());
+      gtag('config', GA_MEASUREMENT_ID);
+    </script>
+  </>
+)}

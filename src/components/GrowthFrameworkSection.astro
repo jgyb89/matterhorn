@@ -1,0 +1,41 @@
+---
+// src/components/GrowthFrameworkSection.astro
+interface FrameworkTrack {
+  number: string;
+  title: string;
+  summary: string;
+  topicTag: string;
+}
+
+interface Props {
+  framework: {
+    kicker: string;
+    heading: string;
+    lead: string;
+    tracks: readonly FrameworkTrack[];
+  };
+}
+
+const { framework } = Astro.props;
+---
+
+<section class="framework-section" id="framework" aria-labelledby="framework-heading">
+  <div class="container">
+    <header class="section-header">
+      <span class="section-kicker">{framework.kicker}</span>
+      <h2 id="framework-heading" class="section-title">{framework.heading}</h2>
+      <p class="section-lead">{framework.lead}</p>
+    </header>
+
+    <div class="framework-grid">
+      {framework.tracks.map((track) => (
+        <article class="framework-card">
+          <span class="framework-card__num" aria-hidden="true">{track.number}</span>
+          <h3 class="framework-card__title">{track.title}</h3>
+          <p class="framework-card__summary">{track.summary}</p>
+          <span class="framework-card__tag">{track.topicTag}</span>
+        </article>
+      ))}
+    </div>
+  </div>
+</section>

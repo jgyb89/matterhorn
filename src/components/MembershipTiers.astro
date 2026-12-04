@@ -1,0 +1,160 @@
+---
+// src/components/MembershipTiers.astro
+interface TierCta {
+  label: string;
+  href: string;
+  external?: boolean;
+}
+
+interface MembershipTier {
+  id: string;
+  name: string;
+  price: string;
+  period: string;
+  tagline: string;
+  badge: string;
+  featured: boolean;
+  description: string;
+  includesHeading: string;
+  features: readonly string[];
+  whoIsItFor: string;
+  valueSummary: string;
+  cta: TierCta;
+  secondaryCta?: TierCta;
+}
+
+interface ComparisonRow {
+  membership: string;
+  price: string;
+  benefit: string;
+  includes: string;
+  bestFor: string;
+}
+
+interface Props {
+  membership: {
+    kicker: string;
+    heading: string;
+    lead: string;
+    tiers: readonly MembershipTier[];
+    tableTitle: string;
+    comparisonRows: readonly ComparisonRow[];
+  };
+}
+
+const { membership } = Astro.props;
+---
+
+<section class="membership-section" id="memberships" aria-labelledby="memberships-heading">
+  <div class="container">
+    <header class="section-header">
+      <span class="section-kicker">{membership.kicker}</span>
+      <h2 id="memberships-heading" class="section-title">{membership.heading}</h2>
+      <p class="section-lead">{membership.lead}</p>
+    </header>
+
+    <div class="membership-grid">
+      {membership.tiers.map((tier) => (
+        <article
+          id={tier.id}
+          class={`tier-card ${tier.featured ? 'tier-card--featured' : ''}`}
+        >
+          <div class="tier-card__header">
+            <div class="tier-card__badges">
+              <span class="tier-card__badge">{tier.badge}</span>
+            </div>
+
+            <h3 class="tier-card__name">{tier.name}</h3>
+            <p class="tier-card__tagline">{tier.tagline}</p>
+
+            <div class="tier-card__price-row">
+              <span class="tier-card__price">{tier.price}</span>
+              <span class="tier-card__period">{tier.period}</span>
+            </div>
+
+            <p class="tier-card__desc">{tier.description}</p>
+          </div>
+
+          <div class="tier-card__body">
+            <p class="tier-card__includes-heading">{tier.includesHeading}</p>
+            <ul class="tier-card__list">
+              {tier.features.map((feature) => (
+                <li>{feature}</li>
+              ))}
+            </ul>
+
+            <div class="tier-card__callout">
+              <strong>Who is this for?</strong>
+              <p>{tier.whoIsItFor}</p>
+            </div>
+
+            <div class="tier-card__callout tier-card__callout--value">
+              <strong>The Value</strong>
+              <p>{tier.valueSummary}</p>
+            </div>
+          </div>
+
+          <div class="tier-card__actions">
+            <a
+              href={tier.cta.href}
+              target={tier.cta.external ? '_blank' : undefined}
+              rel={tier.cta.external ? 'noopener noreferrer' : undefined}
+              class={`btn ${tier.featured ? 'btn--primary' : 'btn--secondary'}`}
+            >
+              {tier.cta.label}
+            </a>
+
+            {tier.secondaryCta && (
+              <a
+                href={tier.secondaryCta.href}
+                target={tier.secondaryCta.external ? '_blank' : undefined}
+                rel={tier.secondaryCta.external ? 'noopener noreferrer' : undefined}
+                class="btn btn--outline"
+              >
+                {tier.secondaryCta.label}
+              </a>
+            )}
+          </div>
+        </article>
+      ))}
+    </div>
+
+    <div class="membership-comparison">
+      <div
+        tabindex="0"
+        role="region"
+        aria-labelledby="membership-table-caption"
+        class="table-wrapper"
+      >
+        <table
+          class="comparison-table"
+          style="--label-2: 'Monthly Price'; --label-3: 'Primary Benefit'; --label-4: 'Included'; --label-5: 'Best For';"
+        >
+          <caption id="membership-table-caption" class="comparison-table__caption">
+            {membership.tableTitle}
+          </caption>
+          <thead>
+            <tr>
+              <th scope="col">Membership</th>
+              <th scope="col">Monthly Price</th>
+              <th scope="col">Primary Benefit</th>
+              <th scope="col">Included</th>
+              <th scope="col">Best For</th>
+            </tr>
+          </thead>
+          <tbody>
+            {membership.comparisonRows.map((row) => (
+              <tr>
+                <th scope="row">{row.membership}</th>
+                <td>{row.price}</td>
+                <td>{row.benefit}</td>
+                <td>{row.includes}</td>
+                <td>{row.bestFor}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>

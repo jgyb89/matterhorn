@@ -1,0 +1,45 @@
+---
+// src/components/AcademyProgression.astro
+interface ProgressionStep {
+  step: string;
+  title: string;
+  summary: string;
+  href: string;
+}
+
+interface Props {
+  progression: {
+    kicker: string;
+    heading: string;
+    lead: string;
+    steps: readonly ProgressionStep[];
+  };
+}
+
+const { progression } = Astro.props;
+---
+
+<section class="progression-section" aria-labelledby="progression-heading">
+  <div class="container">
+    <header class="section-header">
+      <span class="section-kicker">{progression.kicker}</span>
+      <h2 id="progression-heading" class="section-title">{progression.heading}</h2>
+      <p class="section-lead">{progression.lead}</p>
+    </header>
+
+    <ol class="progression-grid">
+      {progression.steps.map((item) => (
+        <li class="progression-step">
+          <div class="progression-step__top">
+            <span class="progression-step__badge">{item.step}</span>
+          </div>
+          <h3 class="progression-step__title">{item.title}</h3>
+          <p class="progression-step__summary">{item.summary}</p>
+          <a href={item.href} class="progression-step__link">
+            See tier details &rarr;
+          </a>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
