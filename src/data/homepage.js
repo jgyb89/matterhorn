@@ -34,9 +34,9 @@ export const HERO_DATA = Object.freeze({
     height: 1600,
   }),
   portraitImage: Object.freeze({
-    src: withBase("/BWJoe.webp"),
-    width: 1216,
-    height: 1216,
+    src: withBase("/joey-matterhorn-profile.png"),
+    width: 1752,
+    height: 2336,
     alt: "Joe Delfgauw, founder of Joey Matterhorn, smiling in a dark blazer and patterned button-down shirt",
   }),
 });

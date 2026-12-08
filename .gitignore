@@ -17,3 +17,9 @@ npm-debug.log*
 
 # Duplicate backup directory
 wordpress-headless-theme copy/
+
+# Local assets and WordPress directories
+jm-files-01/
+jm-files-02/
+wordpress-headless-theme/
+wordpress-mu-plugins/
